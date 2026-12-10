@@ -1,2 +1,70 @@
-### Health check
-GET http://localhost:4000/health
+@baseUrl = http://localhost:4000
+
+### Health
+GET {{baseUrl}}/health
+
+### Signup
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{ "email": "other@test.com", "password": "password1234" }
+###{ "email": "me@test.com", "password": "password123" }
+### Login
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "other@test.com", "password": "password1234" }
+
+### Create workspace (run Login first)
+POST {{baseUrl}}/workspaces
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "name": "My First Workspace" }
+
+### List my workspaces
+GET {{baseUrl}}/workspaces
+Authorization: Bearer {{login.response.body.token}}
+
+### List workspaces WITHOUT a token (should fail)
+GET {{baseUrl}}/workspaces
+
+
+@workspaceId = 23cb00a7-9891-4369-8f7a-ae9ca8f623fa
+@documentId = 1f5e718a-2661-4bd6-a450-1b18014de214
+
+### Upload a valid PDF
+POST {{baseUrl}}/workspaces/{{workspaceId}}/documents
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: multipart/form-data; boundary=XBOUNDARY
+
+--XBOUNDARY
+Content-Disposition: form-data; name="file"; filename="sample.pdf"
+Content-Type: application/pdf
+
+< ./sample.pdf
+--XBOUNDARY--
+
+### Upload a FAKE pdf (should fail)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/documents
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: multipart/form-data; boundary=XBOUNDARY
+
+--XBOUNDARY
+Content-Disposition: form-data; name="file"; filename="fake.pdf"
+Content-Type: application/pdf
+
+< ./fake.pdf
+--XBOUNDARY--
+
+### List documents
+GET {{baseUrl}}/workspaces/{{workspaceId}}/documents
+Authorization: Bearer {{login.response.body.token}}
+
+### Delete a document
+DELETE {{baseUrl}}/workspaces/{{workspaceId}}/documents/{{documentId}}
+Authorization: Bearer {{login.response.body.token}}
+
+#23cb00a7-9891-4369-8f7a-ae9ca8f623fa
+#d32abd45-5c89-472d-b00e-a37bc70449b3
