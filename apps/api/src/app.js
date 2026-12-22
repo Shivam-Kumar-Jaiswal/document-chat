@@ -6,6 +6,7 @@ import { requireMembership } from './middleware/membership.js';
 import documentRoutes from './routes/documents.js';
 import authRoutes from './routes/auth.js';
 import workspaceRoutes from './routes/workspaces.js';
+import chatRoutes from './routes/chat.js';
 const app = express();
 
 app.use(cors({ origin: 'http://localhost:5173' }));
@@ -16,6 +17,12 @@ app.use(
   requireAuth,
   requireMembership,
   documentRoutes
+);
+app.use(
+  '/workspaces/:workspaceId/chat',
+  requireAuth,
+  requireMembership,
+  chatRoutes
 );
 app.use('/workspaces', workspaceRoutes);
 app.get('/health', async (req, res) => {

@@ -7,13 +7,14 @@ GET {{baseUrl}}/health
 POST {{baseUrl}}/auth/signup
 Content-Type: application/json
 
-{ "email": "other@test.com", "password": "password1234" }
-###{ "email": "me@test.com", "password": "password123" }
+#{ "email": "other@test.com", "password": "password1234" }
+{ "email": "me@test.com", "password": "password123" }
 ### Login
 # @name login
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
+#{ "email": "me@test.com", "password": "password123" }
 { "email": "other@test.com", "password": "password1234" }
 
 ### Create workspace (run Login first)
@@ -32,7 +33,8 @@ GET {{baseUrl}}/workspaces
 
 
 @workspaceId = 23cb00a7-9891-4369-8f7a-ae9ca8f623fa
-@documentId = 1f5e718a-2661-4bd6-a450-1b18014de214
+###@documentId = 1f5e718a-2661-4bd6-a450-1b18014de214
+@documentId = d32abd45-5c89-472d-b00e-a37bc70449b3
 
 ### Upload a valid PDF
 POST {{baseUrl}}/workspaces/{{workspaceId}}/documents
@@ -68,3 +70,10 @@ Authorization: Bearer {{login.response.body.token}}
 
 #23cb00a7-9891-4369-8f7a-ae9ca8f623fa
 #d32abd45-5c89-472d-b00e-a37bc70449b3
+
+### Ask a question
+POST {{baseUrl}}/workspaces/{{workspaceId}}/chat
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "question": "What are the generator and discriminator in a GAN?" }

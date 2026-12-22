@@ -1,0 +1,23 @@
+[33mcommit 3b57176a7759f2db3d0dfbdc088ad8464e6f88c2[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m
+Author: Shivam Kumar Jaiswal <shivamjaiswal814150@gmail.com>
+Date:   Mon Dec 21 22:11:58 2026 +0530
+
+    Phase 4.5: hybrid search with RRF and retrieval evaluation
+
+[33mcommit d8a065bcf46d5b1b8812bed0c5be1325ad2872ef[m
+Author: Shivam Kumar Jaiswal <shivamjaiswal814150@gmail.com>
+Date:   Thu Dec 10 21:50:23 2026 +0530
+
+    Workspace membership guard and document upload
+
+[33mcommit 17a6ba346b1bbaf9515033bbfcaefe8505da91a1[m
+Author: Shivam Kumar Jaiswal <shivamjaiswal814150@gmail.com>
+Date:   Wed Dec 2 00:31:54 2026 +0530
+
+    express server with database health checkup
+
+[33mcommit 1f8e5f338ca917c3cb764e72ab48b31e64d56a14[m
+Author: Shivam Kumar Jaiswal <shivamjaiswal814150@gmail.com>
+Date:   Mon Nov 23 23:36:12 2026 +0530
+
+    Database Schema

@@ -9,7 +9,9 @@ load_dotenv(ROOT / ".env")
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is missing in .env")
-
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
+INTERNAL_API_KEY = os.environ.get("INTERNAL_API_KEY")
 UPLOAD_ROOT = (ROOT / "apps" / "api" / "uploads").resolve()
 MODEL_CACHE = (ROOT / "apps" / "ai" / ".model_cache").resolve()
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
