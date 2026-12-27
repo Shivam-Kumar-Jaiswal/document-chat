@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { query, withTransaction } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
-
+import { requireMembership } from '../middleware/membership.js';
 const router = Router();
 
 router.use(requireAuth);
@@ -42,6 +42,19 @@ router.get('/', async (req, res) => {
       [req.user.id]
     );
     res.json({ workspaces: result.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+router.delete('/:workspaceId', requireMembership, async (req, res) => {
+  if (req.workspace.role !== 'owner') {
+    return res.status(403).json({ error: 'Only the owner can delete a workspace' });
+  }
+
+  try {
+    await query('DELETE FROM workspaces WHERE id = $1', [req.workspace.id]);
+    res.status(204).end();
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Something went wrong' });

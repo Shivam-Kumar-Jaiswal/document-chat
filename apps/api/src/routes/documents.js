@@ -1,29 +1,16 @@
 import { Router } from 'express';
 import multer from 'multer';
-import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import { query } from '../db.js';
+import { config } from '../config.js';
 import { isUuid } from '../utils.js';
-import { UPLOAD_ROOT, removeFile, looksLikePdf } from '../storage.js';
 
 const router = Router({ mergeParams: true });
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: async (req, file, cb) => {
-      try {
-        const dir = path.join(UPLOAD_ROOT, req.params.workspaceId);
-        await fs.mkdir(dir, { recursive: true });
-        cb(null, dir);
-      } catch (err) {
-        cb(err);
-      }
-    },
-    filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}.pdf`),
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: MAX_BYTES, files: 1 },
   fileFilter: (req, file, cb) => cb(null, file.mimetype === 'application/pdf'),
 });
@@ -45,27 +32,46 @@ router.post('/', handleUpload, async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'Attach a PDF in the "file" field' });
   }
+  if (req.file.buffer.subarray(0, 5).toString('latin1') !== '%PDF-') {
+    return res.status(400).json({ error: 'File is not a valid PDF' });
+  }
 
-  const storageKey = `${req.workspace.id}/${req.file.filename}`;
+  const filename = path.basename(req.file.originalname).slice(0, 200);
+  let doc;
 
   try {
-    if (!(await looksLikePdf(req.file.path))) {
-      await removeFile(storageKey);
-      return res.status(400).json({ error: 'File is not a valid PDF' });
-    }
-
-    const filename = path.basename(req.file.originalname).slice(0, 200);
     const result = await query(
       `INSERT INTO documents (workspace_id, uploaded_by, filename, storage_key)
-       VALUES ($1, $2, $3, $4)
+       VALUES ($1, $2, $3, '')
        RETURNING id, filename, status, created_at`,
-      [req.workspace.id, req.user.id, filename, storageKey]
+      [req.workspace.id, req.user.id, filename]
     );
-    res.status(202).json({ document: result.rows[0] });
+    doc = result.rows[0];
+
+    const form = new FormData();
+    form.append('document_id', doc.id);
+    form.append('workspace_id', req.workspace.id);
+    form.append(
+      'file',
+      new Blob([req.file.buffer], { type: 'application/pdf' }),
+      'document.pdf'
+    );
+
+    const aiRes = await fetch(`${config.aiServiceUrl}/ingest`, {
+      method: 'POST',
+      headers: { 'X-Internal-Key': config.internalApiKey },
+      body: form,
+      signal: AbortSignal.timeout(90_000),
+    });
+    if (!aiRes.ok) throw new Error(`AI service answered ${aiRes.status}`);
+
+    res.status(202).json({ document: doc });
   } catch (err) {
-    await removeFile(storageKey).catch(() => {});
     console.error(err);
-    res.status(500).json({ error: 'Something went wrong' });
+    if (doc) {
+      await query('DELETE FROM documents WHERE id = $1', [doc.id]).catch(() => {});
+    }
+    res.status(502).json({ error: 'Could not start processing the file. Please try again.' });
   }
 });
 
@@ -92,19 +98,12 @@ router.delete('/:documentId', async (req, res) => {
 
   try {
     const result = await query(
-      `DELETE FROM documents
-       WHERE id = $1 AND workspace_id = $2
-       RETURNING storage_key`,
+      'DELETE FROM documents WHERE id = $1 AND workspace_id = $2',
       [req.params.documentId, req.workspace.id]
     );
-
     if (result.rowCount === 0) {
       return res.status(404).json({ error: 'Document not found' });
     }
-
-    await removeFile(result.rows[0].storage_key).catch((e) =>
-      console.error('File cleanup failed', e)
-    );
     res.status(204).end();
   } catch (err) {
     console.error(err);

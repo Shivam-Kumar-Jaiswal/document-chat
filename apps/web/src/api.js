@@ -66,4 +66,5 @@ export const api = {
     request(`/workspaces/${wid}/documents/${did}`, { method: 'DELETE' }),
   chat: (wid, question) =>
     request(`/workspaces/${wid}/chat`, { method: 'POST', body: { question } }),
+  deleteWorkspace: (wid) => request(`/workspaces/${wid}`, { method: 'DELETE' }),
 };

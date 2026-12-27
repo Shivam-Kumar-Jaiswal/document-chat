@@ -29,6 +29,16 @@ export default function Workspaces({ onOpen }) {
       setError(err.message);
     }
   }
+    async function remove(w) {
+    if (!window.confirm(`Delete "${w.name}" and everything inside it? This cannot be undone.`)) return;
+    setError('');
+    try {
+      await api.deleteWorkspace(w.id);
+      setItems((prev) => prev.filter((x) => x.id !== w.id));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   return (
     <main>
@@ -44,6 +54,9 @@ export default function Workspaces({ onOpen }) {
             <li key={w.id}>
               <button className="link" onClick={() => onOpen(w)}>{w.name}</button>
               <span className="muted">{w.role}</span>
+              {w.role === 'owner' && (
+                <button className="secondary" onClick={() => remove(w)}>Delete</button>
+              )}
             </li>
           ))}
         </ul>

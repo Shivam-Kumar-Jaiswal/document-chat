@@ -14,8 +14,8 @@ Content-Type: application/json
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
-#{ "email": "me@test.com", "password": "password123" }
-{ "email": "other@test.com", "password": "password1234" }
+{ "email": "me@test.com", "password": "password123" }
+###{ "email": "other@test.com", "password": "password1234" }
 
 ### Create workspace (run Login first)
 POST {{baseUrl}}/workspaces
